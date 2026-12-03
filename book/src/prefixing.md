@@ -88,7 +88,7 @@ println!("{}", inbetween_sum(&psum, 20, 30));
 </details>
 
 
-## Maximum Sum Subarray (Single Pass)
+## Maximum Sum Subarray (Prefix Sum)
 
 Given and array of integers `nums`, find the contiguous subarray with maximum sum.
 
@@ -170,7 +170,7 @@ println!("{:?}", maximum_sum_subarray(nums));
 </details>
 
 
-## Maximum Sum Subarray (Online)
+## Maximum Sum Subarray (Single Pass)
 
 
 <details>
@@ -191,10 +191,57 @@ benefit is that we can solve this problem while computing the prefix
 sums online which is faster than precompting the sum and storing it 
 all in memory first.
 
+To see this in action, let's first provide the following partial solution.
+Here we still compute the prefix sum, but we don't recompute finding the 
+minmimum every time.
+
 ```rust
-fn maximum_sum_subarray(nums: &[i32], i: usize, j: usize) -> i32 {
-	todo!();
+fn maximum_sum_subarray(nums: Vec<i32>) -> i32 {
+  if nums.len() == 1 {
+    return nums[0];
+  }
+
+  let mut psum = vec![0];
+  let mut acc = 0;
+  for x in nums {
+    acc += x;
+    psum.push(acc);
+  }
+
+  let mut cur_max = i32::MIN;
+  let mut cur_min = psum[0];
+  for j in 1..psum.len() {
+    cur_max = cur_max.max(psum[j] - cur_min);
+    cur_min = cur_min.min(psum[j]);
+  }
+  cur_max
 }
+
+let nums = vec![-2,1,-3,4,-1,2,1,-5,4];
+println!("{:?}", maximum_sum_subarray(nums));
+```
+
+While this works, we can do a bit better by noticing that we can compute the prefix
+sum as we go:
+
+```rust
+fn maximum_sum_subarray(nums: Vec<i32>) -> i32 {
+  if nums.len() == 1 {
+    return nums[0];
+  }
+
+  let mut cur_max = i32::MIN;
+  let mut cur_min = 0;
+  let mut cur_sum = 0;
+  for n in nums {
+    cur_max = cur_max.max(n - cur_min);
+    cur_min = cur_min.min(n);
+  }
+  cur_max
+}
+
+let nums = vec![-2,1,-3,4,-1,2,1,-5,4];
+println!("{:?}", maximum_sum_subarray(nums));
 ```
 </details>
 
