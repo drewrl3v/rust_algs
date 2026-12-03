@@ -234,8 +234,9 @@ fn maximum_sum_subarray(nums: Vec<i32>) -> i32 {
   let mut cur_min = 0;
   let mut cur_sum = 0;
   for n in nums {
-    cur_max = cur_max.max(n - cur_min);
-    cur_min = cur_min.min(n);
+    cur_sum += n;
+    cur_max = cur_max.max(cur_sum - cur_min);
+    cur_min = cur_min.min(cur_sum);
   }
   cur_max
 }
